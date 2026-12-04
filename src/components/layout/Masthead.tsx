@@ -1,7 +1,5 @@
-import { SOCIAL_LINKS } from "../../data/portfolioData";
 import type { ViewPreset } from "../../types/portfolio";
 import { AbdaLogo } from "../common/AbdaLogo";
-import { ExternalLinkButton } from "../common/ExternalLinkButton";
 
 interface MastheadProps {
   activePreset: ViewPreset;
@@ -29,12 +27,7 @@ export function Masthead({
       <div className="masthead-top">
         <AbdaLogo onReplay={onReplayIntro} pulsing={logoPulsing} />
 
-        <nav aria-label="Social and dossier actions">
-          {SOCIAL_LINKS.map((link) => (
-            <ExternalLinkButton key={link.label} href={link.href} showArrow>
-              {link.label}
-            </ExternalLinkButton>
-          ))}
+        <nav aria-label="Dossier actions">
           <a
             href={activePreset.cvUrl}
             download={activePreset.cvFileName}
