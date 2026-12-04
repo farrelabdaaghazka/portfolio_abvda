@@ -1,5 +1,10 @@
 import { FOLDERS } from "../../data/portfolioData";
-import type { FolderId } from "../../types/portfolio";
+import type {
+  FolderId,
+  LabItem,
+  ProjectItem,
+  ViewPreset,
+} from "../../types/portfolio";
 import { AboutFolder } from "./AboutFolder";
 import { ExperienceFolder } from "./ExperienceFolder";
 import { LabFolder } from "./LabFolder";
@@ -7,16 +12,20 @@ import { WorksFolder } from "./WorksFolder";
 
 interface FolderDeckProps {
   activeFolderId: FolderId;
+  activePreset: ViewPreset;
+  projects: ProjectItem[];
+  labItems: LabItem[];
   onSelectFolder: (id: FolderId) => void;
-  onOpenProject: (index: number) => void;
-  onNotifyPending: (message: string) => void;
+  onOpenSpread: (slug: string) => void;
 }
 
 export function FolderDeck({
   activeFolderId,
+  activePreset,
+  projects,
+  labItems,
   onSelectFolder,
-  onOpenProject,
-  onNotifyPending,
+  onOpenSpread,
 }: FolderDeckProps) {
   const activeFolderIndex = Math.max(
     0,
@@ -56,11 +65,19 @@ export function FolderDeck({
       >
         {activeFolderId === "about" && <AboutFolder />}
         {activeFolderId === "works" && (
-          <WorksFolder onOpenProject={onOpenProject} />
+          <WorksFolder
+            projects={projects}
+            activePreset={activePreset}
+            onOpenSpread={onOpenSpread}
+          />
         )}
         {activeFolderId === "experience" && <ExperienceFolder />}
         {activeFolderId === "lab" && (
-          <LabFolder onNotifyPending={onNotifyPending} />
+          <LabFolder
+            items={labItems}
+            activePreset={activePreset}
+            onOpenSpread={onOpenSpread}
+          />
         )}
         <footer className="flipper">
           <button

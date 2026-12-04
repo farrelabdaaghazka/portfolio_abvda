@@ -1,15 +1,20 @@
-import { useEffect, useRef, type KeyboardEvent, type MouseEvent } from "react";
-import { PROJECTS } from "../../data/portfolioData";
-import type { ProjectItem } from "../../types/portfolio";
+import {
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
+import type { ProjectItem, ViewPreset } from "../../types/portfolio";
 import { ArrowIcon, ExternalLinkButton } from "../common/ExternalLinkButton";
 
 interface ProjectRowProps {
   project: ProjectItem;
-  index: number;
-  onOpenProject: (index: number) => void;
+  rankIndex: number;
+  onOpenSpread: (slug: string) => void;
 }
 
-function ProjectRow({ project, index, onOpenProject }: ProjectRowProps) {
+function ProjectRow({ project, rankIndex, onOpenSpread }: ProjectRowProps) {
   const hoverCardRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number | null>(null);
 
@@ -25,8 +30,10 @@ function ProjectRow({ project, index, onOpenProject }: ProjectRowProps) {
     const card = hoverCardRef.current;
     if (!card) return;
     const rect = event.currentTarget.getBoundingClientRect();
-    const relX = ((event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 14;
-    const relY = ((event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 10;
+    const relX =
+      ((event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 14;
+    const relY =
+      ((event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 10;
 
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
@@ -47,26 +54,40 @@ function ProjectRow({ project, index, onOpenProject }: ProjectRowProps) {
     }
   };
 
+  const handleRowClick = (event: MouseEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    if (target.closest("a, button")) return;
+    onOpenSpread(project.slug);
+  };
+
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.target !== event.currentTarget) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      onOpenProject(index);
+      onOpenSpread(project.slug);
     }
   };
 
+  const staggerStyle = {
+    "--stagger-index": rankIndex,
+  } as CSSProperties;
+
   return (
     <article
-      className="project-row"
+      className="project-row stagger-row"
+      style={staggerStyle}
       tabIndex={0}
-      aria-label={`${project.no}. ${project.title}, ${project.sector}. Press Enter to open project spread.`}
+      aria-label={`${project.no}. ${project.title}, ${project.sector}. Open project spread.`}
+      onClick={handleRowClick}
       onKeyDown={handleKeyDown}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
       <span className="project-no">{project.no}</span>
       <div className="project-main">
-        <span>{project.sector}</span>
+        <span>
+          {project.sector} · {project.year}
+        </span>
         <h3>{project.title}</h3>
         <p>{project.evidence}</p>
       </div>
@@ -74,38 +95,46 @@ function ProjectRow({ project, index, onOpenProject }: ProjectRowProps) {
         <ExternalLinkButton href={project.githubUrl} showArrow>
           GITHUB
         </ExternalLinkButton>
-        <button type="button" onClick={() => onOpenProject(index)}>
+        <button type="button" onClick={() => onOpenSpread(project.slug)}>
           OPEN SPREAD <ArrowIcon />
         </button>
       </div>
       <div className="hover-card" ref={hoverCardRef} aria-hidden="true">
         <span>DOSSIER {project.no}</span>
         <strong>{project.sector}</strong>
-        <p>Open methods, stack, and audit formula.</p>
+        <p>Open plates, deck, and audit formula.</p>
       </div>
     </article>
   );
 }
 
 interface WorksFolderProps {
-  onOpenProject: (index: number) => void;
+  projects: ProjectItem[];
+  activePreset: ViewPreset;
+  onOpenSpread: (slug: string) => void;
 }
 
-export function WorksFolder({ onOpenProject }: WorksFolderProps) {
+export function WorksFolder({
+  projects,
+  activePreset,
+  onOpenSpread,
+}: WorksFolderProps) {
   return (
     <div className="folder-content works-content">
       <div className="section-heading">
-        <span>02 PROJECT INDEX</span>
+        <span>
+          02 PROJECT INDEX · {activePreset.label.toUpperCase()}
+        </span>
         <h2>Selected works</h2>
         <p>Systems designed to survive review.</p>
       </div>
-      <div className="project-list">
-        {PROJECTS.map((project, index) => (
+      <div className="project-list" key={activePreset.id}>
+        {projects.map((project, rankIndex) => (
           <ProjectRow
-            key={project.no}
+            key={project.slug}
             project={project}
-            index={index}
-            onOpenProject={onOpenProject}
+            rankIndex={rankIndex}
+            onOpenSpread={onOpenSpread}
           />
         ))}
       </div>

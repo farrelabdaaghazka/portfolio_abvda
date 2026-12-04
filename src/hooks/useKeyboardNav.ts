@@ -3,14 +3,20 @@ import type { FolderId, FolderTab } from "../types/portfolio";
 
 interface UseKeyboardNavOptions {
   folders: FolderTab[];
+  isModalOpen: boolean;
   onSelectFolder: (id: FolderId) => void;
   onEscape: () => void;
+  onPrevSpread: () => void;
+  onNextSpread: () => void;
 }
 
 export function useKeyboardNav({
   folders,
+  isModalOpen,
   onSelectFolder,
   onEscape,
+  onPrevSpread,
+  onNextSpread,
 }: UseKeyboardNavOptions) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -27,6 +33,22 @@ export function useKeyboardNav({
         return;
       }
 
+      if (event.key === "Escape") {
+        onEscape();
+        return;
+      }
+
+      if (isModalOpen) {
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          onPrevSpread();
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          onNextSpread();
+        }
+        return;
+      }
+
       const folderIndex = Number(event.key) - 1;
       const matchedFolder =
         Number.isInteger(folderIndex) && folderIndex >= 0
@@ -38,15 +60,17 @@ export function useKeyboardNav({
         document
           .querySelector("#dossiers")
           ?.scrollIntoView({ behavior: "smooth" });
-        return;
-      }
-
-      if (event.key === "Escape") {
-        onEscape();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [folders, onEscape, onSelectFolder]);
+  }, [
+    folders,
+    isModalOpen,
+    onEscape,
+    onNextSpread,
+    onPrevSpread,
+    onSelectFolder,
+  ]);
 }

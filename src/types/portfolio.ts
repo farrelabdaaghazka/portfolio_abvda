@@ -1,5 +1,7 @@
 export type FolderId = "about" | "works" | "experience" | "lab";
 
+export type ViewPresetId = "default" | "data-eng" | "strategy";
+
 export interface FolderTab {
   id: FolderId;
   no: string;
@@ -63,12 +65,36 @@ export interface ArtifactLink {
   statusText?: string;
 }
 
+export interface FigurePlate {
+  id: string;
+  plateNo: string;
+  title: string;
+  src: string;
+  alt: string;
+  caption: string;
+  sourceNote?: string;
+}
+
+export interface DeckSlide {
+  id: string;
+  slideNo: string;
+  kicker: string;
+  title: string;
+  summary: string;
+  metrics?: { label: string; value: string }[];
+  bullets: string[];
+  footnote?: string;
+}
+
 export interface ProjectItem {
+  slug: string;
   no: string;
+  year: string;
   title: string;
   sector: string;
   evidence: string;
   githubUrl: string;
+  liveDemoUrl?: string;
   problem: string;
   approach: string;
   impact: string;
@@ -78,6 +104,9 @@ export interface ProjectItem {
   formulaMeta: string;
   auditState: string;
   artifacts: ArtifactLink[];
+  figures: FigurePlate[];
+  deckUrl?: string;
+  slides: DeckSlide[];
 }
 
 export interface ExperienceItem {
@@ -90,11 +119,64 @@ export interface ExperienceItem {
 }
 
 export interface LabItem {
+  slug: string;
   no: string;
+  year: string;
   title: string;
+  sector: string;
   tool: string;
   meta: string;
   href?: string;
+  githubUrl?: string;
+  problem: string;
+  approach: string;
+  impact: string;
+  stack: string[];
+  steps: string[];
+  formula: string;
+  formulaMeta: string;
+  auditState: string;
+  artifacts: ArtifactLink[];
+  figures: FigurePlate[];
+  deckUrl?: string;
+  slides: DeckSlide[];
+}
+
+export interface SpreadRecord {
+  slug: string;
+  sourceFolder: "works" | "lab";
+  no: string;
+  year: string;
+  title: string;
+  sector: string;
+  evidence: string;
+  githubUrl?: string;
+  liveDemoUrl?: string;
+  problem: string;
+  approach: string;
+  impact: string;
+  stack: string[];
+  steps: string[];
+  formula: string;
+  formulaMeta: string;
+  auditState: string;
+  artifacts: ArtifactLink[];
+  figures: FigurePlate[];
+  deckUrl?: string;
+  slides: DeckSlide[];
+}
+
+export interface ViewPreset {
+  id: ViewPresetId;
+  shortLabel: string;
+  label: string;
+  editionStamp: string;
+  editionNote: string;
+  cvUrl: string;
+  cvFileName: string;
+  cvButtonLabel: string;
+  worksOrder: string[];
+  labOrder: string[];
 }
 
 export interface ProfileData {
