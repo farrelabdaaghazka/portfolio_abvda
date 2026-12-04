@@ -2200,17 +2200,35 @@ main {
   }
 
   .spread-topbar {
+    align-items: center;
     flex-wrap: wrap;
     min-height: 44px;
-    padding: 0 0 0 12px;
+    padding: 6px 0 0 10px;
+    row-gap: 6px;
   }
 
   .spread-nav-cluster {
-    gap: 8px;
+    align-items: center;
+    display: flex;
+    flex: 1 1 auto;
+    gap: 6px;
+    justify-content: space-between;
+    min-width: 0;
+    padding-right: 8px;
+  }
+
+  .spread-nav-btn {
+    flex: 0 0 auto;
+    padding: 5px 8px;
   }
 
   .spread-counter {
     font-size: 8.5px;
+    min-width: 0;
+    overflow: hidden;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .mobile-sheet-tabs {
