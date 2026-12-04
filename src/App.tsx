@@ -41,7 +41,7 @@ export default function App() {
     [activeView],
   );
 
-  const [activeFolderId, setActiveFolderId] = useState<FolderId>("works");
+  const [activeFolderId, setActiveFolderId] = useState<FolderId>("about");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
   const [logoPulsing, setLogoPulsing] = useState(false);
