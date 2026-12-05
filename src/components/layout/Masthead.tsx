@@ -18,8 +18,8 @@ export function Masthead({
   onNotifyCv,
   logoPulsing = false,
 }: MastheadProps) {
-  const handleDownloadCv = () => {
-    onNotifyCv?.(`DOWNLOADING ${activePreset.cvFileName.toUpperCase()}`);
+  const handleDownloadClick = () => {
+    onNotifyCv?.(`OPENING ${activePreset.cvFileName.toUpperCase()}`);
   };
 
   return (
@@ -30,9 +30,11 @@ export function Masthead({
         <nav aria-label="Dossier actions">
           <a
             href={activePreset.cvUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             download={activePreset.cvFileName}
             className="masthead-cv-btn"
-            onClick={handleDownloadCv}
+            onClick={handleDownloadClick}
           >
             {activePreset.cvButtonLabel} <span>↓</span>
           </a>
@@ -48,9 +50,11 @@ export function Masthead({
         <div className="mobile-nav">
           <a
             href={activePreset.cvUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             download={activePreset.cvFileName}
             className="mobile-cv-btn"
-            onClick={handleDownloadCv}
+            onClick={handleDownloadClick}
           >
             CV ↓
           </a>

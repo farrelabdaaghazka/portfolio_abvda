@@ -1,3 +1,4 @@
+import { useDossier } from "../../context/DossierContext";
 import { PROFILE, SOCIAL_LINKS } from "../../data/portfolioData";
 import { ArrowIcon, ExternalLinkButton } from "../common/ExternalLinkButton";
 
@@ -7,9 +8,13 @@ interface FooterColophonProps {
 }
 
 export function FooterColophon({ onCopyEmail, copied }: FooterColophonProps) {
+  const dossier = useDossier();
+  const socialLinks = dossier?.socials ?? SOCIAL_LINKS;
+  const email = dossier?.profile?.email ?? PROFILE.email;
+
   return (
     <div className="colophon">
-      {SOCIAL_LINKS.map((link) => (
+      {socialLinks.map((link) => (
         <ExternalLinkButton key={link.label} href={link.href}>
           <span>{link.label}</span>
           <strong>{link.detail}</strong>
@@ -22,7 +27,7 @@ export function FooterColophon({ onCopyEmail, copied }: FooterColophonProps) {
         className={copied ? "copied" : ""}
       >
         <span>{copied ? "Copied" : "Copy email"}</span>
-        <strong>{copied ? "Ready to paste" : PROFILE.email}</strong>
+        <strong>{copied ? "Ready to paste" : email}</strong>
         <span aria-hidden="true">{copied ? "✓" : "↗"}</span>
       </button>
     </div>

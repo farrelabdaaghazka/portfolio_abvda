@@ -7,6 +7,7 @@ import { ContactSheetSidebar } from "./components/layout/ContactSheetSidebar";
 import { Masthead } from "./components/layout/Masthead";
 import { MobileFolderBar } from "./components/layout/MobileFolderBar";
 import { ProjectSpreadModal } from "./components/modals/ProjectSpreadModal";
+import { DossierProvider, type LiveDossierData } from "./context/DossierContext";
 import {
   FOLDERS,
   PROFILE,
@@ -18,7 +19,8 @@ import {
 import { useClipboard } from "./hooks/useClipboard";
 import { useKeyboardNav } from "./hooks/useKeyboardNav";
 import { usePortfolioUrlSync } from "./hooks/usePortfolioUrlSync";
-import type { FolderId } from "./types/portfolio";
+import { fetchDossierData } from "./lib/dossierService";
+import type { FolderId, ViewPresetId } from "./types/portfolio";
 
 export default function App() {
   const {
@@ -27,18 +29,58 @@ export default function App() {
     setSelectedProjectSlug,
   } = usePortfolioUrlSync();
 
-  const activePreset = VIEW_PRESETS[activeView];
+  const [liveData, setLiveData] = useState<LiveDossierData | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchDossierData(activeView as ViewPresetId)
+      .then((data) => {
+        if (!cancelled) setLiveData(data);
+      })
+      .catch((err) => {
+        console.error("Failed to fetch Supabase dossier, using local fallback:", err);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeView]);
+
+  const profile = liveData?.profile ?? PROFILE;
+  const folders = liveData?.folders ?? FOLDERS;
+  const activePreset = liveData?.viewPresets?.[activeView] ?? VIEW_PRESETS[activeView];
+
+  useEffect(() => {
+    if (!profile.markSrc) return;
+
+    let link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "icon";
+      document.head.appendChild(link);
+    }
+    link.href = profile.markSrc;
+
+    let appleLink = document.querySelector<HTMLLinkElement>("link[rel='apple-touch-icon']");
+    if (!appleLink) {
+      appleLink = document.createElement("link");
+      appleLink.rel = "apple-touch-icon";
+      document.head.appendChild(appleLink);
+    }
+    appleLink.href = profile.markSrc;
+  }, [profile.markSrc]);
+
   const orderedProjects = useMemo(
-    () => getOrderedProjects(activeView),
-    [activeView],
+    () => liveData?.orderedProjects ?? getOrderedProjects(activeView),
+    [liveData, activeView],
   );
   const orderedLabItems = useMemo(
-    () => getOrderedLabItems(activeView),
-    [activeView],
+    () => liveData?.orderedLabItems ?? getOrderedLabItems(activeView),
+    [liveData, activeView],
   );
   const spreadRecords = useMemo(
-    () => getCuratedSpreadRecords(activeView),
-    [activeView],
+    () => liveData?.spreadRecords ?? getCuratedSpreadRecords(activeView),
+    [liveData, activeView],
   );
 
   const [activeFolderId, setActiveFolderId] = useState<FolderId>("about");
@@ -46,7 +88,7 @@ export default function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [logoPulsing, setLogoPulsing] = useState(false);
 
-  const { copied, toast, copyText } = useClipboard(PROFILE.email);
+  const { copied, toast, showToast, copyText } = useClipboard(profile.email);
 
   useEffect(() => {
     if (!selectedProjectSlug) return;
@@ -119,7 +161,7 @@ export default function App() {
   }, []);
 
   useKeyboardNav({
-    folders: FOLDERS,
+    folders,
     isModalOpen: Boolean(activeSpreadRecord),
     onSelectFolder: handleSelectFolder,
     onEscape: handleEscape,
@@ -128,63 +170,66 @@ export default function App() {
   });
 
   return (
-    <MotionConfig reducedMotion="user">
-      <AnimatePresence mode="wait">
-        {showIntro && (
-          <IntroCurtain
-            key="intro-curtain"
-            markSrc={PROFILE.markSrc}
-            markAlt={PROFILE.markAlt}
-            onComplete={() => setShowIntro(false)}
-          />
-        )}
-      </AnimatePresence>
+    <DossierProvider value={liveData}>
+      <MotionConfig reducedMotion="user">
+        <AnimatePresence mode="wait">
+          {showIntro && (
+            <IntroCurtain
+              key="intro-curtain"
+              markSrc={profile.markSrc}
+              markAlt={profile.markAlt}
+              onComplete={() => setShowIntro(false)}
+            />
+          )}
+        </AnimatePresence>
 
-      <Masthead
-        activePreset={activePreset}
-        onCopyEmail={copyText}
-        copied={copied}
-        onReplayIntro={handleReplayIntro}
-        logoPulsing={logoPulsing}
-      />
-      <main>
-        <ContactSheetSidebar
-          folders={FOLDERS}
+        <Masthead
+          activePreset={activePreset}
+          onCopyEmail={copyText}
+          copied={copied}
+          onReplayIntro={handleReplayIntro}
+          onNotifyCv={showToast}
+          logoPulsing={logoPulsing}
+        />
+        <main>
+          <ContactSheetSidebar
+            folders={folders}
+            activeFolderId={activeFolderId}
+            onSelectFolder={handleSelectFolder}
+          />
+          <div className="stage">
+            <CoverSection onCopyEmail={copyText} copied={copied} />
+            <FolderDeck
+              activeFolderId={activeFolderId}
+              activePreset={activePreset}
+              projects={orderedProjects}
+              labItems={orderedLabItems}
+              onSelectFolder={handleSelectFolder}
+              onOpenSpread={handleOpenSpread}
+            />
+          </div>
+        </main>
+        <MobileFolderBar
+          folders={folders}
           activeFolderId={activeFolderId}
+          isOpen={mobileMenuOpen}
+          onToggle={handleToggleMobileMenu}
           onSelectFolder={handleSelectFolder}
         />
-        <div className="stage">
-          <CoverSection onCopyEmail={copyText} copied={copied} />
-          <FolderDeck
-            activeFolderId={activeFolderId}
-            activePreset={activePreset}
-            projects={orderedProjects}
-            labItems={orderedLabItems}
-            onSelectFolder={handleSelectFolder}
-            onOpenSpread={handleOpenSpread}
+        {activeSpreadRecord && (
+          <ProjectSpreadModal
+            records={spreadRecords}
+            activeSlug={activeSpreadRecord.slug}
+            onSelectSlug={setSelectedProjectSlug}
+            onClose={handleCloseModal}
           />
-        </div>
-      </main>
-      <MobileFolderBar
-        folders={FOLDERS}
-        activeFolderId={activeFolderId}
-        isOpen={mobileMenuOpen}
-        onToggle={handleToggleMobileMenu}
-        onSelectFolder={handleSelectFolder}
-      />
-      {activeSpreadRecord && (
-        <ProjectSpreadModal
-          records={spreadRecords}
-          activeSlug={activeSpreadRecord.slug}
-          onSelectSlug={setSelectedProjectSlug}
-          onClose={handleCloseModal}
-        />
-      )}
-      {toast && (
-        <div className="toast" role="status" aria-live="polite">
-          {toast}
-        </div>
-      )}
-    </MotionConfig>
+        )}
+        {toast && (
+          <div className="toast" role="status" aria-live="polite">
+            {toast}
+          </div>
+        )}
+      </MotionConfig>
+    </DossierProvider>
   );
 }

@@ -1,3 +1,4 @@
+import { useDossier } from "../../context/DossierContext";
 import { FOLDERS } from "../../data/portfolioData";
 import type {
   FolderId,
@@ -27,19 +28,22 @@ export function FolderDeck({
   onSelectFolder,
   onOpenSpread,
 }: FolderDeckProps) {
+  const dossier = useDossier();
+  const folders = dossier?.folders ?? FOLDERS;
+
   const activeFolderIndex = Math.max(
     0,
-    FOLDERS.findIndex((folder) => folder.id === activeFolderId),
+    folders.findIndex((folder) => folder.id === activeFolderId),
   );
-  const currentFolder = FOLDERS[activeFolderIndex];
+  const currentFolder = folders[activeFolderIndex];
   const prevFolder =
-    FOLDERS[(activeFolderIndex + FOLDERS.length - 1) % FOLDERS.length];
-  const nextFolder = FOLDERS[(activeFolderIndex + 1) % FOLDERS.length];
+    folders[(activeFolderIndex + folders.length - 1) % folders.length];
+  const nextFolder = folders[(activeFolderIndex + 1) % folders.length];
 
   return (
     <section className={`deck deck-${activeFolderId}`} id="dossiers">
       <div className="folder-tabs" role="tablist" aria-label="Portfolio dossiers">
-        {FOLDERS.map((folder) => {
+        {folders.map((folder) => {
           const isActive = activeFolderId === folder.id;
           return (
             <button

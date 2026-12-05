@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { useDossier } from "../../context/DossierContext";
 import {
   ABOUT_COPY,
   ABOUT_METADATA,
@@ -12,20 +13,28 @@ import { ExternalLinkButton } from "../common/ExternalLinkButton";
 const EASE_EDITORIAL: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function AboutFolder() {
+  const dossier = useDossier();
+  const aboutCopy = dossier?.aboutCopy ?? ABOUT_COPY;
+  const aboutMetadata = dossier?.aboutMetadata ?? ABOUT_METADATA;
+  const domains = dossier?.domains ?? DOMAINS;
+  const domainPillars = dossier?.domainPillars ?? DOMAIN_PILLARS;
+  const socialLinks = dossier?.socials ?? SOCIAL_LINKS;
+  const stackGroups = dossier?.stackGroups ?? TECHNICAL_STACK_GROUPS;
+
   return (
     <div className="folder-content about-content">
       <div className="section-heading">
-        <span>{ABOUT_COPY.sectionCode}</span>
-        <h2>{ABOUT_COPY.heading}</h2>
+        <span>{aboutCopy.sectionCode}</span>
+        <h2>{aboutCopy.heading}</h2>
       </div>
 
       <div className="about-lead">
         <div>
-          <p className="serif-lead">{ABOUT_COPY.serifLead}</p>
-          <p>{ABOUT_COPY.thesis}</p>
+          <p className="serif-lead">{aboutCopy.serifLead}</p>
+          <p>{aboutCopy.thesis}</p>
 
           <dl>
-            {ABOUT_METADATA.map((item) => (
+            {aboutMetadata.map((item) => (
               <div key={item.label}>
                 <dt>{item.label}</dt>
                 <dd>{item.value}</dd>
@@ -34,7 +43,7 @@ export function AboutFolder() {
             <div>
               <dt>PROFILES</dt>
               <dd className="about-links">
-                {SOCIAL_LINKS.map((link) => (
+                {socialLinks.map((link) => (
                   <ExternalLinkButton
                     key={link.label}
                     href={link.href}
@@ -50,7 +59,7 @@ export function AboutFolder() {
       </div>
 
       <div className="focus-grid">
-        {DOMAINS.map((domain, idx) => (
+        {domains.map((domain, idx) => (
           <motion.article
             key={domain.no}
             initial={{ opacity: 0, y: 14 }}
@@ -70,7 +79,7 @@ export function AboutFolder() {
       </div>
 
       <div className="pillar-grid">
-        {DOMAIN_PILLARS.map((pillar, idx) => (
+        {domainPillars.map((pillar, idx) => (
           <motion.article
             key={pillar.no}
             initial={{ opacity: 0, y: 14 }}
@@ -89,9 +98,9 @@ export function AboutFolder() {
         ))}
       </div>
 
-      <p className="grid-label">{ABOUT_COPY.stackHeading}</p>
+      <p className="grid-label">{aboutCopy.stackHeading}</p>
       <div className="stack-groups">
-        {TECHNICAL_STACK_GROUPS.map((group) => (
+        {stackGroups.map((group) => (
           <section key={group.no} className="stack-group">
             <h4>
               <span>{group.no}</span>

@@ -1,4 +1,5 @@
 import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
+import { useDossier } from "../../context/DossierContext";
 import { LAB_QUOTE } from "../../data/portfolioData";
 import type { LabItem, ViewPreset } from "../../types/portfolio";
 import { ArrowIcon, ExternalLinkButton } from "../common/ExternalLinkButton";
@@ -70,6 +71,9 @@ export function LabFolder({
   activePreset,
   onOpenSpread,
 }: LabFolderProps) {
+  const dossier = useDossier();
+  const labQuote = dossier?.labQuote ?? LAB_QUOTE;
+
   return (
     <div className="folder-content lab-content">
       <div className="section-heading">
@@ -92,7 +96,7 @@ export function LabFolder({
           />
         ))}
       </div>
-      <blockquote>{LAB_QUOTE}</blockquote>
+      <blockquote>{labQuote}</blockquote>
     </div>
   );
 }

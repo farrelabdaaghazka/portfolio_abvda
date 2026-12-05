@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDossier } from "../../context/DossierContext";
 import { PROFILE, SDG_ITEMS, SOCIAL_LINKS } from "../../data/portfolioData";
 import { ArrowIcon, ExternalLinkButton } from "../common/ExternalLinkButton";
 
@@ -8,6 +9,11 @@ interface CoverSectionProps {
 }
 
 export function CoverSection({ onCopyEmail, copied }: CoverSectionProps) {
+  const dossier = useDossier();
+  const profile = dossier?.profile ?? PROFILE;
+  const sdgItems = dossier?.sdgItems ?? SDG_ITEMS;
+  const socialLinks = dossier?.socials ?? SOCIAL_LINKS;
+
   const [portraitFailed, setPortraitFailed] = useState(false);
   const [failedSdgs, setFailedSdgs] = useState<Record<string, boolean>>({});
 
@@ -16,21 +22,21 @@ export function CoverSection({ onCopyEmail, copied }: CoverSectionProps) {
       <div className="cover-grid">
         <div className="cover-copy">
           <div className="identity-row">
-            <p className="cover-hook">{PROFILE.hook}</p>
+            <p className="cover-hook">{profile.hook}</p>
           </div>
 
           <h1>
-            <span>{PROFILE.firstName}</span>
-            <em>{PROFILE.lastName}</em>
+            <span>{profile.firstName}</span>
+            <em>{profile.lastName}</em>
           </h1>
 
-          <p className="statement">{PROFILE.statement}</p>
+          <p className="statement">{profile.statement}</p>
 
           <div
             className="sdg-columns"
             aria-label="Aligned Sustainable Development Goals"
           >
-            {SDG_ITEMS.map((sdg) => (
+            {sdgItems.map((sdg) => (
               <figure key={sdg.id}>
                 {failedSdgs[sdg.id] ? (
                   <span className="sdg-fallback">{sdg.code}</span>
@@ -52,23 +58,23 @@ export function CoverSection({ onCopyEmail, copied }: CoverSectionProps) {
           <div className="portrait-wrap">
             {portraitFailed ? (
               <div className="portrait-fallback">
-                <img src={PROFILE.markSrc} alt={PROFILE.markAlt} />
-                <span>{PROFILE.fullName.toUpperCase()}</span>
+                <img src={profile.markSrc} alt={profile.markAlt} />
+                <span>{profile.fullName.toUpperCase()}</span>
               </div>
             ) : (
               <img
-                src={PROFILE.portraitSrc}
-                alt={PROFILE.portraitAlt}
+                src={profile.portraitSrc}
+                alt={profile.portraitAlt}
                 onError={() => setPortraitFailed(true)}
               />
             )}
           </div>
-          <figcaption>{PROFILE.portraitCaption}</figcaption>
+          <figcaption>{profile.portraitCaption}</figcaption>
         </figure>
       </div>
 
       <div className="colophon">
-        {SOCIAL_LINKS.map((link) => (
+        {socialLinks.map((link) => (
           <ExternalLinkButton key={link.label} href={link.href}>
             <span>{link.label.toUpperCase()}</span>
             <strong>{link.detail}</strong>
@@ -81,7 +87,7 @@ export function CoverSection({ onCopyEmail, copied }: CoverSectionProps) {
           onClick={onCopyEmail}
         >
           <span>{copied ? "COPIED TO CLIPBOARD" : "DIRECT EMAIL"}</span>
-          <strong>{PROFILE.email}</strong>
+          <strong>{profile.email}</strong>
           <span aria-hidden="true">{copied ? "✓" : "↗"}</span>
         </button>
       </div>

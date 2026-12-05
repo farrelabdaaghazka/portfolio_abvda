@@ -1,3 +1,4 @@
+import { useDossier } from "../../context/DossierContext";
 import { PROFILE } from "../../data/portfolioData";
 import type { FolderId, FolderTab } from "../../types/portfolio";
 import { ExternalLinkButton } from "../common/ExternalLinkButton";
@@ -17,6 +18,12 @@ export function MobileFolderBar({
   onToggle,
   onSelectFolder,
 }: MobileFolderBarProps) {
+  const dossier = useDossier();
+  const githubUrl =
+    dossier?.socials?.find((s) => s.label.toLowerCase() === "github")?.href ??
+    dossier?.profile?.githubUrl ??
+    PROFILE.githubUrl;
+
   const activeFolder = folders.find((folder) => folder.id === activeFolderId);
 
   const handleSelect = (id: FolderId) => {
@@ -60,7 +67,7 @@ export function MobileFolderBar({
           </span>
           {isOpen ? "Close folders" : "Browse folders"}
         </button>
-        <ExternalLinkButton href={PROFILE.githubUrl}>GitHub</ExternalLinkButton>
+        <ExternalLinkButton href={githubUrl}>GitHub</ExternalLinkButton>
       </div>
     </>
   );

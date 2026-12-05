@@ -1,3 +1,4 @@
+import { useDossier } from "../../context/DossierContext";
 import { EXPERIENCE_ROLES } from "../../data/portfolioData";
 import type { ExperienceItem } from "../../types/portfolio";
 
@@ -22,6 +23,9 @@ function ExperienceCard({ item }: ExperienceCardProps) {
 }
 
 export function ExperienceFolder() {
+  const dossier = useDossier();
+  const experiences = dossier?.experiences ?? EXPERIENCE_ROLES;
+
   return (
     <div className="folder-content experience-content">
       <div className="section-heading">
@@ -30,8 +34,8 @@ export function ExperienceFolder() {
         <p>Work where data quality meets real operations.</p>
       </div>
       <div className="experience-list">
-        {EXPERIENCE_ROLES.map((item) => (
-          <ExperienceCard key={item.org} item={item} />
+        {experiences.map((item) => (
+          <ExperienceCard key={`${item.org}-${item.no}`} item={item} />
         ))}
       </div>
     </div>

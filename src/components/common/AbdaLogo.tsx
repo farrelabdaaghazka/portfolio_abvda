@@ -1,4 +1,5 @@
 import { useState, type AnimationEvent } from "react";
+import { useDossier } from "../../context/DossierContext";
 import { PROFILE } from "../../data/portfolioData";
 
 function AbdaFallbackGlyph({ size = 36 }: { size?: number }) {
@@ -32,6 +33,8 @@ function SplitMarkWings({
   rightClassName,
   imgClassName,
 }: SplitMarkWingsProps) {
+  const dossier = useDossier();
+  const markSrc = dossier?.profile?.markSrc ?? PROFILE.markSrc;
   const [markFailed, setMarkFailed] = useState(false);
 
   const renderHalf = (sideClass: string) => (
@@ -41,7 +44,7 @@ function SplitMarkWings({
       ) : (
         <img
           className={imgClassName}
-          src={PROFILE.markSrc}
+          src={markSrc}
           alt=""
           width={size}
           height={size}
@@ -70,8 +73,10 @@ export function AbdaLogo({
   compact = false,
   pulsing = false,
   onReplay,
-  title = PROFILE.brandTitle,
+  title,
 }: AbdaLogoProps) {
+  const dossier = useDossier();
+  const displayTitle = title ?? dossier?.profile?.brandTitle ?? PROFILE.brandTitle;
   const size = compact ? 35 : 36;
 
   return (
@@ -91,7 +96,7 @@ export function AbdaLogo({
         />
       </button>
       <div>
-        <strong>{title}</strong>
+        <strong>{displayTitle}</strong>
       </div>
     </div>
   );
@@ -108,6 +113,9 @@ export function IntroOverlay({
   onSkip,
   onSnap,
 }: IntroOverlayProps) {
+  const dossier = useDossier();
+  const introLabel = dossier?.profile?.introLabel ?? PROFILE.introLabel;
+
   const handleAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget && event.animationName === "introExit") {
       onSkip();
@@ -138,7 +146,7 @@ export function IntroOverlay({
         />
       </button>
       <div className="intro-copy">
-        <strong>{PROFILE.introLabel}</strong>
+        <strong>{introLabel}</strong>
       </div>
     </div>
   );
